@@ -115,9 +115,11 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
             if (scheduleTime > 0) {
                 scheduler.run(scheduleTime)
                 eventsEnabled.put(Event.PLUGIN_SCHEDULE, Boolean.TRUE)
+                log.finer(">>> Enable scheduler. Schedule time is " + scheduleTime)
             } else {
                 scheduler.stop()
                 eventsEnabled.put(Event.PLUGIN_SCHEDULE, Boolean.FALSE)
+                log.finer(">>> Scheduler was stopped")
             }
         }
 
@@ -209,18 +211,8 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
 
             onEventGroovyCode = formData.getString("onEventGroovyCode")
             disableSynchronization = formData.getBoolean("disableSynchronization")
-            scheduleTime = formData.getInt("scheduleTime")
             classPath = formData.getString("classPath")
-
-            if (scheduleTime > 0) {
-                scheduler.run(scheduleTime)
-                eventsEnabled.put(Event.PLUGIN_SCHEDULE, Boolean.TRUE)
-                log.finer(">>> Enable scheduler. Schedule time is " + scheduleTime)
-            } else {
-                scheduler.stop()
-                eventsEnabled.put(Event.PLUGIN_SCHEDULE, Boolean.FALSE)
-                log.finer(">>> Scheduler was stopped")
-            }
+            setScheduleTime(formData.getInt("scheduleTime"))
 
             updateClasspath()
             groovyScript = getScriptReadyToBeExecuted(onEventGroovyCode)
