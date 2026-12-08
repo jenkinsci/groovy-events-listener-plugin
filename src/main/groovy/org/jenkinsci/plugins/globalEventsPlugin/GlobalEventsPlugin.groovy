@@ -8,6 +8,7 @@ import hudson.util.FormValidation
 import hudson.util.LogTaskListener
 import jenkins.model.Jenkins
 import net.sf.json.JSONObject
+import org.kohsuke.stapler.DataBoundSetter
 import org.kohsuke.stapler.QueryParameter
 import org.kohsuke.stapler.StaplerRequest
 import org.kohsuke.stapler.export.ExportedBean
@@ -96,6 +97,7 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
 
         private Map<String, Boolean> eventsEnabled = new HashMap<String, Boolean>()
 
+        @DataBoundSetter
         void setDisableSynchronization(boolean disableSynchronization) {
             this.disableSynchronization = disableSynchronization
         }
@@ -108,8 +110,16 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
             return scheduleTime
         }
 
+        @DataBoundSetter
         void setScheduleTime(int scheduleTime) {
             this.scheduleTime = scheduleTime
+            if (scheduleTime > 0) {
+                scheduler.run(scheduleTime)
+                eventsEnabled.put(Event.PLUGIN_SCHEDULE, Boolean.TRUE)
+            } else {
+                scheduler.stop()
+                eventsEnabled.put(Event.PLUGIN_SCHEDULE, Boolean.FALSE)
+            }
         }
 
         @SuppressWarnings("GroovyUnusedDeclaration")
@@ -117,9 +127,20 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
             return classPath
         }
 
+        @DataBoundSetter
         void setClassPath(String classPath) {
             this.classPath = classPath
             updateClasspath()
+        }
+
+        /**
+         * No-arg constructor, required by Configuration as Code, which instantiates the
+         * descriptor to obtain default values. Does not load persisted configuration.
+         */
+        DescriptorImpl() {
+            parentClassLoader = GlobalEventsPlugin.classLoader
+            updateClasspath()
+            groovyScript = getScriptReadyToBeExecuted(getOnEventGroovyCode())
         }
 
         /**
@@ -151,6 +172,7 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
             return onEventGroovyCode
         }
 
+        @DataBoundSetter
         void setOnEventGroovyCode(String onEventGroovyCode) {
             this.onEventGroovyCode = onEventGroovyCode
             groovyScript = getScriptReadyToBeExecuted(getOnEventGroovyCode())
