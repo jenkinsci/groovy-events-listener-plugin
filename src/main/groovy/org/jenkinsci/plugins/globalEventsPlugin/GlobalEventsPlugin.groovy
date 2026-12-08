@@ -11,6 +11,7 @@ import net.sf.json.JSONObject
 import org.kohsuke.stapler.QueryParameter
 import org.kohsuke.stapler.StaplerRequest
 import org.kohsuke.stapler.export.ExportedBean
+import org.kohsuke.stapler.interceptor.RequirePOST
 
 import java.util.concurrent.TimeUnit
 import java.util.logging.Level
@@ -321,7 +322,9 @@ class GlobalEventsPlugin extends Plugin implements Describable<GlobalEventsPlugi
             }
         }
 
+        @RequirePOST
         public FormValidation doTestGroovyCode(@QueryParameter("onEventGroovyCode") final String onEventGroovyCode) {
+            Jenkins.get().checkPermission(Jenkins.ADMINISTER)
             FormValidation validationResult
             try {
                 Script script = getScriptReadyToBeExecuted(onEventGroovyCode)
