@@ -1,0 +1,6 @@
+unclassified:
+  globalEventsPlugin:
+    onEventGroovyCode: 'log.info("hello ^${event}")'
+    scheduleTime: 0
+    disableSynchronization: true
+    classPath: "/tmp/a, /tmp/b"

@@ -55,6 +55,21 @@ hpi:hpi Builds the .hpi file
 hpi:run Runs Jenkins with the current plugin project
 ```
 
+Configuration as Code
+---
+
+The global configuration supports the [Configuration as Code](https://plugins.jenkins.io/configuration-as-code/) plugin:
+
+```yaml
+unclassified:
+  globalEventsPlugin:
+    onEventGroovyCode: 'log.info("hello ^${event}")'
+    scheduleTime: 0
+    disableSynchronization: false
+```
+
+**N.B.** JCasC treats `${...}` as variable interpolation, so escape it as `^${...}` in the Groovy code.
+
 Basic Usage
 ---
 
